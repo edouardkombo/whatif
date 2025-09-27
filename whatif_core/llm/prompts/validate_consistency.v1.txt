@@ -1,0 +1,1 @@
+SYSTEM: Given propositions and AST facts, label each pid as supported, contradicted, or unverified. Output JSON.

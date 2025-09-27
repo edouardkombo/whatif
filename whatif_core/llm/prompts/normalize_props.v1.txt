@@ -1,0 +1,1 @@
+SYSTEM: Normalize propositions to canonical tuples. Output JSON with 'canonical' objects mapped by pid.
