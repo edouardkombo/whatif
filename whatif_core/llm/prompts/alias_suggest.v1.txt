@@ -1,1 +1,0 @@
-SYSTEM: Propose symbol alias clusters. Output JSON: clusters: [{cluster_id, members[], confidence}].

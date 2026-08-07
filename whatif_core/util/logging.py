@@ -1,36 +1,22 @@
+from __future__ import annotations
+
+import logging
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime
-import sys
 
-class RunLogger:
-    def __init__(self, root: str = ".whatif"):
-        self.root = Path(root)
-        self.logdir = self.root / "logs"
-        self.errdir = self.root / "errors"
-        self.logdir.mkdir(parents=True, exist_ok=True)
-        self.errdir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
-        self.path = self.logdir / f"scan_{ts}.log"
-        self._fh = self.path.open("a", encoding="utf-8")
 
-    def line(self, msg: str, echo: bool = True):
-        ts = datetime.utcnow().strftime("%H:%M:%S")
-        line = f"[{ts}] {msg}\n"
-        self._fh.write(line)
-        self._fh.flush()
-        if echo:
-            sys.stderr.write(line)
-            sys.stderr.flush()
+def configure_logging(root: Path, verbose: bool = False) -> Path:
+    log_dir = root / ".whatif" / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    log_path = log_dir / f"analyze_{stamp}.log"
 
-    def write_error_file(self, relpath: str, content: str):
-        # one error file per input file for quick debugging
-        safe = relpath.replace("/", "_").replace("\\", "_")
-        (self.errdir / f"{safe}.err.txt").write_text(content, encoding="utf-8")
+    logger = logging.getLogger("whatif")
+    logger.handlers.clear()
+    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
+    formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s")
 
-    def close(self):
-        try:
-            self._fh.flush()
-            self._fh.close()
-        except Exception:
-            pass
-
+    file_handler = logging.FileHandler(log_path, encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+    return log_path

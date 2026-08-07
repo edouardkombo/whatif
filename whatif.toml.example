@@ -1,0 +1,42 @@
+[analysis]
+# If no explicit --base is provided, WhatIF tries the CI base branch and then HEAD~1.
+base_ref = ""
+head_ref = "HEAD"
+blast_radius_depth = 2
+max_file_bytes = 250000
+max_context_chars = 180000
+max_findings = 30
+
+[ingest]
+include = [
+  "**/*.py", "**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx",
+  "**/*.go", "**/*.java", "**/*.kt", "**/*.php", "**/*.rb",
+  "**/*.cs", "**/*.rs", "**/*.sql", "**/*.graphql", "**/*.gql",
+  "**/*.md", "**/*.rst", "**/*.txt", "**/*.json", "**/*.yaml",
+  "**/*.yml", "**/*.toml", "**/*.qscript"
+]
+exclude = [
+  "**/.git/**", "**/.whatif/**", "**/.venv/**", "**/venv/**",
+  "**/node_modules/**", "**/dist/**", "**/build/**", "**/coverage/**",
+  "**/__pycache__/**", "**/*.min.js", "**/*.map",
+  "**/.env", "**/.env.*", "**/*secret*", "**/*credential*", "**/*.pem", "**/*.key",
+  "**/whatif.toml"
+]
+
+[ai]
+# ollama | openai | anthropic | none
+provider = "ollama"
+# For Ollama, use a local model tag installed on your machine.
+model = "qwen3"
+base_url = "http://localhost:11434"
+timeout_seconds = 120
+retries = 2
+max_output_tokens = 6000
+require_ai = false
+
+[tests]
+generate = true
+output_dir = ".whatif/tests"
+# Only structured HTTP and browser probes are automatically emitted as executable tests.
+# Python/CLI findings remain reviewable unless explicitly converted by a developer.
+allow_browser = true
